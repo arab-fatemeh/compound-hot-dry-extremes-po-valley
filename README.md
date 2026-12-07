@@ -26,6 +26,31 @@ This project uses 76 years of ERA5 reanalysis data for six cities in the Po Vall
 
 ![Padova: hot, dry and compound days per year](padova_compound.png)
 
+## Do compound events hurt crops? Vegetation response (2000–2025)
+
+![Cropland NDVI vs compound hot-dry days](ndvi_compound.png)
+
+To see whether compound hot–dry summers leave a mark on agriculture, I compared the number of compound days in **June–August** with the **July–August greenness of cropland** around each city, measured by satellite NDVI (MODIS, 2000–2025).
+
+| City | Spearman rho | p-value |
+|---|---|---|
+| Milano | −0.22 | 0.29 |
+| Piacenza | −0.34 | 0.09 |
+| Mantova | −0.52 | 0.006 |
+| Bologna | −0.44 | 0.03 |
+| Padova | −0.14 | 0.50 |
+| Rovigo | −0.47 | 0.02 |
+| All cities together | −0.35 | – |
+
+- The relationship is **negative in all six cities**: more compound days, less green cropland. It is significant in **Mantova, Bologna and Rovigo**.
+- The least green summers are **2003, 2022, 2007 and 2012**, which include the best-known heatwave and drought years in northern Italy.
+- **2022** had fewer compound days in summer (about 13) than 2003 (40) but almost the same loss of greenness. The 2022 drought started in winter (little snow, very low Po discharge), and a summer-only count of compound days does not see the deficit that built up before the season.
+- The weaker signal in **Milano and Padova** may be due to irrigation, which can hide the effect of dry spells on crops. This is a hypothesis, not tested here.
+
+**Method.** MODIS MOD13Q1 v6.1 NDVI (250 m, 16-day), only good-quality pixels (SummaryQA ≤ 1), averaged over July–August on cropland pixels (ESA WorldCover 2021, class 40) within 20 km of each city ([`gee_summer_ndvi.js`](gee_summer_ndvi.js), Google Earth Engine). The NDVI of each city is standardised (anomaly divided by its standard deviation) so that cities can be compared. Compound days are computed with the same definitions as above.
+
+**Limitations.** NDVI measures greenness, not yield. The 156 city-years are not independent (cities close together share the same weather each year), so the pooled p-value would be too optimistic and is not reported; the per-city results are the ones to read. The 20 km buffers mix different crops (maize, wheat, rice, orchards) with different calendars.
+
 ## Data
 
 Daily maximum 2 m temperature and daily precipitation from the **ERA5 reanalysis** (Copernicus Climate Change Service), downloaded through the free [Open-Meteo historical weather API](https://open-meteo.com/) (CC BY 4.0), 1950–2025, at the grid point nearest to each city.
@@ -54,10 +79,14 @@ python 04_plot.py               # 3-panel figure for Padova
 python 05_trend.py              # Mann–Kendall trend test for Padova
 python 06_all_cities.py         # all six cities + summary table
 python 07_summary_plot.py       # summary figure
+# run gee_summer_ndvi.js in Google Earth Engine and put ndvi_summer.csv in data/
+python 08_vegetation_response.py  # NDVI vs compound days, correlations and figure
 ```
 
 ## References
 
+- Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061. NASA EOSDIS LP DAAC.
+- Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo.
 - Zscheischler, J. et al. (2018). Future climate risk from compound events. *Nature Climate Change*, 8, 469–477.
 - Hamed, K. H., & Rao, A. R. (1998). A modified Mann–Kendall trend test for autocorrelated data. *Journal of Hydrology*, 204, 182–196.
 - Hersbach, H. et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146, 1999–2049.
